@@ -55,7 +55,7 @@ __all__ = [
 ]
 
 # Version
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 # List functions
 from .scorer import list_scorers
 from .modifier import list_modifiers

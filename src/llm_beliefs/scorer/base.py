@@ -5,6 +5,7 @@ producing scores that can be minimized or maximized during optimization.
 """
 
 from abc import ABC, abstractmethod
+from typing import Any
 
 
 class Scorer(ABC):

@@ -6,6 +6,8 @@ the layers, and supports both projected abliteration and norm preservation
 (MPOA - Norm-Preserving Projection Ablation).
 """
 
+from typing import Any
+
 from .base import Modifier
 
 

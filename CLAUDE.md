@@ -11,12 +11,12 @@ The `llm-believes` package provides training-free LLM modification with:
 - **CLI** (Python + Rust): modify, dwm, ratchet, stack, any-rate, score, config, grimoire, list, bench commands
 - **Grimoire system**: reproducibility manifests with model hash, config, scorer results, env checksum
 - **Heretic config compatibility**: TOML configs work with heretic's format
-- **ospop-core 1.5.0** (Rust): zero-unsafe math backbone (DWM, AnyRate, JNSP, SpherePop)
+- **ospop-core 1.6.0** (Rust): zero-unsafe math backbone (DWM, AnyRate, JNSP, SpherePop)
 
 ## Key Files
 
 ### Python Package (`src/llm_beliefs/`)
-- `__init__.py` - Package init, all exports (v0.2.0)
+- `__init__.py` - Package init, all exports (v0.2.1)
 - `config.py` - TOML config loading, heretic compatibility
 - `scorer/` - 7 scorer implementations + `list_scorers()`
 - `modifier/` - 4 modifier implementations (ARA, Abliteration, Obliterate, Liberate) + `list_modifiers()`

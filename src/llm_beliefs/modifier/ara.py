@@ -4,6 +4,8 @@ The default modifier for heretic. ARA modifies model behavior by
 ablating (zeroing out) arbitrary ranks in weight matrices.
 """
 
+from typing import Any, List, Optional
+
 from .base import Modifier
 
 

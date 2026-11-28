@@ -303,7 +303,7 @@ def generate_manifest(
         model_hash=model_hash,
         model_version=model_version,
         modifier=modifier,
-        modifier_version="0.2.0",
+        modifier_version="0.2.1",
         modifier_config=modifier_config if modifier_config is not None else {},
         scorer_results=scorer_results if scorer_results is not None else {},
         environment_checksum=resolved_env,

@@ -1,4 +1,4 @@
-//! Bridge to `ospop-core` (v1.5.0): zero-unsafe safetensors IO, Ablagent/DWMIP
+//! Bridge to `ospop-core` (v1.6.0): zero-unsafe safetensors IO, Ablagent/DWMIP
 //! directional weight modification, 1.58-bit `.ospop.safetensors` delta patches,
 //! JNSP order-independent patch stacking, Any-Rate progressive planes, and
 //! LoopKit Karpathy Ratchet + `llm-wiki` Grimoire graphs.

@@ -487,7 +487,7 @@ dependencies = [
 
 [[package]]
 name = "llm-believes"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "blake3",
@@ -592,9 +592,9 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "ospop-core"
-version = "1.5.0"
+version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6fa8f2746b69630352a81ed57b57db90bc0e6b70314626809631508066f7108d"
+checksum = "14641353bb12b8b78f8e2e368f1565e3d528b621a983900907a83e7cf860fda9"
 dependencies = [
  "serde_json",
  "sha2",
