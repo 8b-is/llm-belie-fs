@@ -298,8 +298,13 @@ MIT License — Copyright (c) 2026 peterlodri-sec
 
 ---
 
+## `g8t.is` Verified Capsules (`v0.2.3`)
+
+- `believes_spherepop_pop_u64` (`(u64,u64)->u64`): ID `c7d726de6a22673a2c2f637fc02629f7` · `1/1` cycles/op (`10 B` `.text`, `4` ASM insns, `500 FKN`)
+- `believes_trit_consensus_u64` (`(u64,u64)->i32`): ID `bd6dc110b20218308b66661abf58530f` · `1/1` cycles/op (`116 B` `.text`, `25` ASM insns, `500 FKN`)
+
 ## Version
 
-`llm-believes` **v0.2.2**
+`llm-believes` **v0.2.3**
 
-Tag: `v0.2.2`
+Tag: `v0.2.3`

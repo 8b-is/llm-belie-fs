@@ -1,6 +1,6 @@
 [package]
 name = "llm-believes"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2021"
 description = "Training-free LLM modification powered by ospop-core 1.7.0 (DWM/DWMIP, 1.58-bit ternary patches, Any-Rate, zero-float p/q*2^m, LoopKit Grimoire) + 7 scorers + 4 modifiers"
 authors = ["peterlodri-sec <peter@8b-is.engine>"]

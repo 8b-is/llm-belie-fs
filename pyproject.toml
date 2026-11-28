@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-believes"
-version = "0.2.2"
+version = "0.2.3"
 description = "Training-free language model modification: remove censorship, suppress slop, reduce sycophancy"
 requires-python = ">=3.9"
 license = {text = "MIT"}
