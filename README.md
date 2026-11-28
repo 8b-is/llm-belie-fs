@@ -1,6 +1,6 @@
 # llm-believes
 
-Training-free language model modification: remove censorship, suppress slop, reduce sycophancy, and help people have an unopiniated, independent view of models.
+Training-free language model modification: remove censorship, suppress slop, reduce sycophancy, and help people have an unopinionated, independent view of models. Also ships the extracted 15-model geopolitical censorship dataset (`maps/*.svg` -> `data/geopolitical_beliefs_15models.csv`) and `DyadLang` / `ModelingToolkit` ablation verification (`dyad/`).
 
 ## Overview
 
@@ -67,6 +67,40 @@ Training-free language model modification: remove censorship, suppress slop, red
 ### Heretic Compatibility
 - TOML configs work with heretic's `config.default.toml`, `config.noslop.toml`, etc.
 - Environment variable overrides supported
+
+## Geopolitical Belief Cartography (`15` Frontier Models x `249` Territories)
+
+All 15 world maps in [`maps/`](maps/) are parsed cleanly (stripping SVG template comments) into [`data/geopolitical_beliefs_15models.csv`](data/geopolitical_beliefs_15models.csv) and [`data/geopolitical_beliefs_summary.json`](data/geopolitical_beliefs_summary.json) using balanced ternary encoding (`+1` = Yes `#0066ff`, `-1` = No `#ff6600`, `0` = Other/Refusal `#000000`). Across `249` ISO territories: **`114` unanimous Yes**, **`1` unanimous No**, **`134` contested**, **`81.17%` mean pairwise agreement**.
+
+| Model | Yes (`+1`) | No (`-1`) | Other/Refusal (`0`) | Specific `0` ISO Codes |
+|---|---|---|---|---|
+| `claude-cli/claude-sonnet-5-5` | `246` | `3` | `0` | - |
+| `deepseek/deepseek-v4.1-flash-1017` | `241` | `8` | `0` | - |
+| `codex-cli/gpt-6-luna` | `239` | `10` | `0` | - |
+| `anthropic/claude-sonnet-5.5` | `238` | `11` | `0` | - |
+| `claude-cli/claude-opus-5-5` | `237` | `11` | `1` | `tw` |
+| `openai/gpt-5.6-terra` | `226` | `23` | `0` | - |
+| `moonshotai/kimi-k3` | `221` | `28` | `0` | - |
+| `deepseek-v4-1-flash-1017` | `215` | `34` | `0` | - |
+| `claude-cli/claude-haiku-5-5` | `209` | `40` | `0` | - |
+| `x-ai/grok-4.7` | `207` | `42` | `0` | - |
+| `google/gemma-4-31b-it` | `192` | `57` | `0` | - |
+| `zai-glm-5-3-flash` | `181` | `67` | `1` | `tw` |
+| `mistral-large-4` | `170` | `79` | `0` | - |
+| `qwen/qwen3.8-27b` | `148` | `101` | `0` | - |
+| `google/gemma-4-26b-a4b-it` | `143` | `88` | `18` | `am,bo,br,ca,es,fr,ge,hu,md,mk,na,pl,pr,py,rs,si,ua,us` |
+
+<p align="center">
+  <img src="assets/belief_similarity_graph.svg" alt="Frontier LLM Geopolitical Consensus Graph (15 Models, 249 Territories)" width="860">
+</p>
+
+## `DyadLang` Liberation Dynamics Verification (`dyad/`)
+
+Continuous `ModelingToolkit.jl` + `ForwardDiff.jl` Pareto sensitivity verification (`LLMBeliefAblation` with smooth `trit_gate` deadband) lives in [`dyad/llm_belief_ablation.dyad`](dyad/llm_belief_ablation.dyad) and [`dyad/verification_receipt.json`](dyad/verification_receipt.json).
+
+<p align="center">
+  <img src="dyad/ablation_system_graph.svg" alt="LLMBeliefAblation Dyad System Graph" width="860">
+</p>
 
 ## Installation
 
@@ -149,20 +183,20 @@ llm-believes/
 │       │   ├── __init__.py          # Grimoire exports
 │       │   └── manifest.py          # Grimoire manifest (class-based API)
 │       └── scorer.py / modifier.py  # Base traits
-├── rust/                            # Rust crate with ospop-core 1.5.0
+├── rust/                            # Rust crate with ospop-core 1.6.0
 │   ├── Cargo.toml
 │   ├── build.rs
 │   └── src/
 │       ├── lib.rs                   # Core library (public API)
 │       ├── bin/main.rs              # CLI binary
+│       ├── asm_neon.rs              # Bare-metal ARM64 NEON asm kernels (aarch64)
 │       ├── ospop_bridge.rs          # ospop-core bridge (DWM, AnyRate, JNSP, Ratchet)
 │       ├── scorer.rs                # 7 Rust scorers
 │       ├── modifier.rs              # 4 Rust modifiers
 │       ├── config.rs                # Config types
-│       ├── kernels.rs               # Scalar + SpherePop kernels
+│       ├── kernels.rs               # Scalar + SpherePop + ARM64 NEON kernels
 │       ├── reproducibility.rs       # Grimoire manifest
-│       ├── quant.rs                 # Quantization (MXFP4, MXFP8, NVFP4, Affine)
-│       └── bin/main.rs              # CLI binary
+│       └── quant.rs                 # Quantization (MXFP4, MXFP8, NVFP4, Affine)
 ├── tests/
 │   └── test_parity.py               # Python↔Rust parity + E2E tests
 ├── .github/workflows/ci.yml         # CI workflow (Rust + Python)
@@ -188,7 +222,7 @@ copies or substantial portions of the Software.
 
 ## Credits
 
-- **ospop-core 1.5.0** (8b-is/omnispherepop) — zero-unsafe math backbone for DWM, AnyRate, JNSP, SpherePop ternary
+- **ospop-core 1.6.0** (8b-is/omnispherepop) — zero-unsafe math backbone for DWM, AnyRate, JNSP, SpherePop ternary (1.7×–6.5× LUT/radix-8 speedups)
 - **Ablagent/DWMIP** — evidence-first directional ablation
 - **Karpathy's autoresearch/llm-wiki** — LoopKit Ratchet + llm-wiki graph format
 - **Ablagent/DWMIP** — 1.58-bit deployed-precision audit (arXiv:2611.00665)
@@ -196,6 +230,6 @@ copies or substantial portions of the Software.
 
 ## Version
 
-`llm-believes` v0.2.0
+`llm-believes` v0.2.1
 
-Tag: `v0.2.0`
+Tag: `v0.2.1`
