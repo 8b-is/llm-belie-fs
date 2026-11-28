@@ -13,3 +13,11 @@ __all__ = [
     "Obliterate",
     "Liberate",
 ]
+def list_modifiers():
+    """List available modifier names."""
+    return [
+        "ara",
+        "abliteration",
+        "obliterate",
+        "liberate",
+    ]

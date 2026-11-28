@@ -15,3 +15,14 @@ __all__ = [
     "EmotionScorer",
     "TerseScorer",
 ]
+def list_scorers():
+    """List available scorer names."""
+    return [
+        "keyword_rate",
+        "noslop",
+        "nohumor",
+        "nosyco",
+        "emotions",
+        "terse",
+        "kl_divergence",
+    ]

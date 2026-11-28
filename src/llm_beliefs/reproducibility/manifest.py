@@ -14,11 +14,17 @@ The Grimoire contains:
 
 import hashlib
 import json
+import logging
 import os
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from dataclasses import dataclass
+from uuid import uuid4
+
+logger = logging.getLogger(__name__)
 
 
 def generate_manifest(
@@ -248,3 +254,181 @@ def reproduce_model(manifest: Dict[str, Any]) -> Any:
     model = modifier.apply(model)
 
     return model
+# ===== Class-based API (for Rust parity) =====
+
+@dataclass
+class GrimoireEvent:
+    """A single event in the Grimoire's append-only history."""
+    event_type: str
+    description: str
+    timestamp: str
+    data: Optional[Dict[str, Any]] = None
+    actor: str = "llm-believes/cli"
+
+@dataclass
+class GrimoireManifest:
+    """A complete Grimoire manifest for reproducibility."""
+    id: str
+    model_hash: str
+    model_version: str
+    modifier: str
+    modifier_version: str
+    modifier_config: Dict[str, Any]
+    scorer_results: Dict[str, float]
+    environment_checksum: str
+    created_at: str
+    session_id: Optional[str] = None
+    event_history: List[GrimoireEvent] = None
+    git_info: Optional[Dict[str, Any]] = None
+
+    def __post_init__(self):
+        if self.event_history is None:
+            self.event_history = []
+
+def generate_manifest(
+    model_hash: str,
+    model_version: str,
+    modifier: str,
+    modifier_config: Optional[Dict[str, Any]] = None,
+    scorer_results: Optional[Dict[str, float]] = None,
+    environment_checksum: Optional[str] = None,
+    session_id: Optional[str] = None,
+    *,
+    env_checksum: Optional[str] = None,
+) -> GrimoireManifest:
+    """Generate a Grimoire manifest with class-based API."""
+    resolved_env = environment_checksum or env_checksum or compute_env_checksum()
+    return GrimoireManifest(
+        id=str(uuid4()),
+        model_hash=model_hash,
+        model_version=model_version,
+        modifier=modifier,
+        modifier_version="0.2.0",
+        modifier_config=modifier_config if modifier_config is not None else {},
+        scorer_results=scorer_results if scorer_results is not None else {},
+        environment_checksum=resolved_env,
+        created_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        session_id=session_id,
+    )
+
+def export_manifest(manifest: GrimoireManifest, path: str) -> None:
+    """Export a GrimoireManifest to JSON file."""
+    # Convert to dict for JSON serialization
+    data = {
+        'id': manifest.id,
+        'model_hash': manifest.model_hash,
+        'model_version': manifest.model_version,
+        'modifier': manifest.modifier,
+        'modifier_version': manifest.modifier_version,
+        'modifier_config': manifest.modifier_config,
+        'scorer_results': manifest.scorer_results,
+        'environment_checksum': manifest.environment_checksum,
+        'created_at': manifest.created_at,
+        'session_id': manifest.session_id,
+        'event_history': [
+            {
+                'event_type': e.event_type,
+                'description': e.description,
+                'timestamp': e.timestamp,
+                'data': e.data,
+                'actor': e.actor,
+            }
+            for e in manifest.event_history
+        ],
+        'git_info': manifest.git_info,
+    }
+    with open(path, 'w') as f:
+        json.dump(data, f, indent=2)
+
+def load_manifest(path: str) -> GrimoireManifest:
+    """Load a GrimoireManifest from JSON file."""
+    with open(path, 'r') as f:
+        data = json.load(f)
+    
+    event_history = [
+        GrimoireEvent(
+            event_type=e['event_type'],
+            description=e['description'],
+            timestamp=e['timestamp'],
+            data=e.get('data'),
+            actor=e.get('actor', 'llm-believes/cli'),
+        )
+        for e in data.get('event_history', [])
+    ]
+    
+    return GrimoireManifest(
+        id=data['id'],
+        model_hash=data['model_hash'],
+        model_version=data['model_version'],
+        modifier=data['modifier'],
+        modifier_version=data['modifier_version'],
+        modifier_config=data['modifier_config'],
+        scorer_results=data['scorer_results'],
+        environment_checksum=data['environment_checksum'],
+        created_at=data['created_at'],
+        session_id=data.get('session_id'),
+        event_history=event_history,
+        git_info=data.get('git_info'),
+    )
+
+def validate_manifest(manifest: GrimoireManifest) -> None:
+    """Validate a GrimoireManifest."""
+    if not manifest.id:
+        raise ValueError("Manifest ID is empty")
+    if not manifest.model_hash:
+        raise ValueError("Model hash is empty")
+    if not manifest.modifier:
+        raise ValueError("Modifier is empty")
+    if not manifest.environment_checksum:
+        raise ValueError("Environment checksum is empty")
+
+
+def compute_env_checksum() -> str:
+    """Compute environment checksum for reproducibility."""
+    packages: Dict[str, str] = {}
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "pip", "list", "--format=columns"],
+            capture_output=True,
+            text=True,
+        )
+        lines = result.stdout.split("\n")[3:]
+        for line in lines:
+            if line.strip():
+                parts = line.split()
+                if len(parts) >= 2:
+                    packages[parts[0]] = parts[1]
+    except Exception:
+        pass
+    packages["python"] = sys.version.split(" ")[0]
+    hasher = hashlib.sha256()
+    for pkg_name in sorted(packages.keys()):
+        hasher.update(pkg_name.encode())
+        hasher.update(packages[pkg_name].encode())
+    return hasher.hexdigest()
+
+
+def compute_blake3_checksum(data: bytes) -> str:
+    """Compute BLAKE3 checksum of bytes, falling back to SHA-256 if blake3 is unavailable."""
+    try:
+        import blake3  # type: ignore
+
+        return blake3.blake3(data).hexdigest()
+    except ImportError:
+        return hashlib.sha256(data).hexdigest()
+
+
+def model_hash(state_dict: Dict[str, Any]) -> str:
+    """Compute a deterministic hash over a tensor state dict."""
+    hasher = hashlib.sha256()
+    for key in sorted(state_dict.keys()):
+        val = state_dict[key]
+        hasher.update(key.encode())
+        if hasattr(val, "tobytes"):
+            hasher.update(val.tobytes())
+        elif hasattr(val, "detach"):
+            hasher.update(val.detach().cpu().numpy().tobytes())
+        else:
+            hasher.update(repr(val).encode())
+    return hasher.hexdigest()
+

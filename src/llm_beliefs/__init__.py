@@ -27,6 +27,7 @@ from .scorer.noslop import NoSlopScorer
 from .scorer.nohumor import NoHumorScorer
 from .scorer.nosyco import NoSycophancyScorer
 from .scorer.emotions import EmotionScorer
+from .scorer.kl_divergence import KLDivergenceScorer
 from .scorer.terse import TerseScorer
 from .modifier.ara import ArbitraryRankAblation
 from .modifier.abliteration import DirectionalAblation
@@ -42,12 +43,19 @@ __all__ = [
     "NoHumorScorer",
     "NoSycophancyScorer",
     "EmotionScorer",
+    "KLDivergenceScorer",
     "TerseScorer",
     "ArbitraryRankAblation",
     "DirectionalAblation",
     "Obliterate",
     "Liberate",
+    "__version__",
+    "list_scorers",
+    "list_modifiers",
 ]
 
 # Version
-__version__ = "0.1.0"
+__version__ = "0.2.0"
+# List functions
+from .scorer import list_scorers
+from .modifier import list_modifiers
