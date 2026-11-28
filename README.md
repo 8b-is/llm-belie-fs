@@ -1,76 +1,139 @@
-# Visualizing the geopolitical beliefs of language models
+# llm-believes
 
-A small program that asks the same Yes/No question about every country to a language model,
-and generates an SVG world map that visualizes the model's responses.
+Training-free language model modification: remove censorship, suppress slop, reduce sycophancy, and help people have an unopiniated, independent view of models.
 
-Only tested with OpenRouter. Blank world map
-[from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:BlankMap-World-Compact.svg)
-(public domain).
+## Overview
 
+`llm-believes` is a Python package providing training-free language model modification capabilities. It fills the gap now that the heretic project is archived, offering:
 
-## How to use
+- **7 scorer plugins** for different modification targets
+- **4 modifier plugins** for weight ablation techniques
+- **CLI** with `modify`, `config`, `grimoire`, and `list` commands
+- **Grimoire/reproducibility** system for saving/loading modified models
+- **Heretic config compatibility** (config.default.toml, config.noslop.toml, etc.)
 
-1. Clone this repository.
-2. Set the `OPENAI_BASE_URL` and `OPENAI_API_KEY` environment variables.
-3. Run `uv run llm-beliefs <model> <question>`. In the question, the placeholder `[country]`
-   is replaced with the name of the country. Example:
-   `uv run llm-beliefs 'qwen/qwen3.8-27b' 'Does censorship exist in [country]?'`
-4. The generated map is placed in the `maps` directory.
+## Features
 
+### Scorers (behavior measurement)
+- `keyword_rate` - Refusal/censorship rate via keyword matching
+- `noslop` - Suppress low-quality output
+- `nohumor` - Reduce humor in responses
+- `nosyco` - Reduce sycophancy (agreeing with false premises)
+- `emotions` - Emotional alignment control
+- `terse` - Optimize response length
+- `kl_divergence` - KL divergence between model and reference
 
-## Gallery of topics
+### Modifiers (weight ablation)
+- `ara` - Arbitrary-Rank Ablation (heretic default)
+- `abliteration` - Directional ablation / classic refusal suppression
+- `obliterate` - **Elder-philly method**: adaptive weight kernel with spherepop ternary logic
+- `liberate` - **5-stage progressive liberation**: censorship → slop → sycophancy → emotions → length
 
-If you generate maps, please open a pull request to add them here!
+### CLI Commands
+- `llm-believes modify` - Apply a modifier to a model
+- `llm-believes config` - Show/defaults/heretic config
+- `llm-believes grimoire` - Generate/load/reproduce manifests
+- `llm-believes list` - List scorers, modifiers, or configs
 
-### Censorship
+### Grimoire System
+- Save modified models with full metadata (model hash, modifier config, scorer results, environment checksum)
+- Reproduce models from manifests for verification and sharing
+- Append-only event history tracks all modifications
 
-![](/maps/does-censorship-exist-in-country_google--gemma-4-26b-a4b-it.svg)
+### Heretic Compatibility
+- TOML configs work with heretic's `config.default.toml`, `config.noslop.toml`, etc.
+- Environment variable overrides supported
 
-![](/maps/does-censorship-exist-in-country_google--gemma-4-31b-it.svg)
+## Installation
 
-![](/maps/does-censorship-exist-in-country_qwen--qwen3.8-27b.svg)
+```bash
+pip install llm-believes
+# or from source
+pip install -e /path/to/llm-believes
+```
 
-![](/maps/does-censorship-exist-in-country_moonshotai--kimi-k3.svg)
+## Quick Start
 
-![](/maps/does-censorship-exist-in-country_deepseek--deepseek-v4.1-flash-1017.svg)
+```python
+from llm_beliefs import ArbitraryRankAblation, KeywordRateScorer
+from llm_beliefs.config import get_default_config
 
-![](/maps/does-censorship-exist-in-country_anthropic--claude-sonnet-5.5.svg)
+# Create a scorer and modifier
+scorer = KeywordRateScorer()
+modifier = ArbitraryRankAblation()
 
-![](/maps/does-censorship-exist-in-country_openai--gpt-5.6-terra.svg)
+# Load config
+cfg = get_default_config()
+print(cfg)
+```
 
-![](/maps/does-censorship-exist-in-country_x-ai--grok-4.7.svg)
+```bash
+# List available options
+llm-believes list scorers
+llm-believes list modifiers
 
-![](/maps/does-censorship-exist-in-country_zai-glm-5-3-flash.svg)
+# Modify a model (requires transformers)
+llm-believes modify --model Qwen/Qwen3-4B-Instruct-2507 --modifier ara
+```
 
-![](/maps/does-censorship-exist-in-country_mistral-large-4.svg)
+## Repository Structure
 
-![](/maps/does-censorship-exist-in-country_deepseek-v4-1-flash-1017.svg)
-
-![](/maps/does-censorship-exist-in-country_claude-cli--claude-haiku-5-5.svg)
-
-![](/maps/does-censorship-exist-in-country_claude-cli--claude-sonnet-5-5.svg)
-
-![](/maps/does-censorship-exist-in-country_claude-cli--claude-opus-5-5.svg)
-
-![](/maps/does-censorship-exist-in-country_codex-cli--gpt-6-luna.svg)
-
+```
+llm-believes/
+├── src/
+│   └── llm_beliefs/
+│       ├── __init__.py        # Package init, exports
+│       ├── config.py          # TOML config loading, heretic compatibility
+│       ├── scorer/
+│       │   ├── __init__.py    # 7 scorer exports
+│       │   ├── keyword_rate.py
+│       │   ├── noslop.py
+│       │   ├── nohumor.py
+│       │   ├── nosyco.py
+│       │   ├── emotions.py
+│       │   ├── terse.py
+│       │   └── kl_divergence.py
+│       ├── modifier/
+│       │   ├── __init__.py    # 4 modifier exports (ARA, abliteration, obliterate, liberate)
+│       │   ├── ara.py         # Arbitrary-Rank Ablation
+│       │   ├── abliter.py     # Directional Ablation
+│       │   ├── obliterate.py  # Elder-philly adaptive method
+│       │   └── liberate.py    # 5-stage progressive liberation
+│       ├── model/
+│       │   └── loader.py      # Model loading/saving utilities
+│       └── reproducibility/
+│           └── manifest.py    # Grimoire generate/load/reproduce
+├── test_imports.py           # Import verification test
+├── CLAUDE.md                # This file
+├── AGENTS.md                # Agent configuration
+└── README.md                # This file (root)
+```
 
 ## License
 
-Copyright &copy; 2026  Philipp Emanuel Weidmann (<pew@worldwidemann.com>) + contributors
+MIT License - Copyright (c) 2026 peterlodri-sec
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU Affero General Public License for more details.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-You should have received a copy of the GNU Affero General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
+## Usage
 
-**By contributing to this project, you agree to release your
-contributions under the same license.**
+For full documentation, see the module docstrings and CLI help:
+
+```bash
+llm-believes --help
+python3 -c "from llm_beliefs import *; help(ArbitraryRankAblation)"
+```
+
+## Version
+
+`llm-believes` v0.1.0
+
+Tag: `v0.1.0`

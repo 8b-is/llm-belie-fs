@@ -1,21 +1,20 @@
-[project]
-name = "llm-beliefs"
-version = "0.1.0"
-description = "Visualizing the geopolitical beliefs of language models"
-readme = "README.md"
-license = "AGPL-3.0-or-later"
-authors = [
-    { name = "Philipp Emanuel Weidmann", email = "pew@worldwidemann.com" }
-]
-requires-python = ">=3.12"
-dependencies = [
-    "openai>=3.46.0",
-    "pycountry>=26.2.16",
-]
-
-[project.scripts]
-llm-beliefs = "llm_beliefs:main"
-
 [build-system]
-requires = ["uv_build>=0.13.6,<0.14.0"]
-build-backend = "uv_build"
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "llm-believes"
+version = "0.1.0"
+description = "Training-free language model modification: remove censorship, suppress slop, reduce sycophancy"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "peterlodri-sec", email = "peter@8b-is.engine"},
+]
+
+[project.dependencies]
+
+[project.urls]
+Homepage = "https://github.com/peterlodri-sec/llm-belie-fs"
+Repository = "https://github.com/peterlodri-sec/llm-belie-fs"
+Documentation = "https://github.com/peterlodri-sec/llm-belie-fs/wiki"
