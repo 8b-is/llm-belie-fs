@@ -1,4 +1,4 @@
-//! `llm-believes`: Training-free LLM modification powered by `ospop-core` (v1.6.0)
+//! `llm-believes`: Training-free LLM modification powered by `ospop-core` (v1.7.0)
 //!
 //! ## Architecture
 //! - **Omnispherepop Bridge (`ospop_bridge`)**: Zero-unsafe `.safetensors` IO, Ablagent/DWMIP

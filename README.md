@@ -10,7 +10,7 @@
 
 ## Why this exists
 
-The [heretic](https://github.com/8b-is/heretic) project was archived. We needed a maintained, zero-unsafe, auditable replacement that keeps the same config format, adds reproducibility, and ships a Rust CLI powered by [`ospop-core 1.6.0`](https://crates.io/crates/ospop-core) — the zero-unsafe math backbone for DWM, Any-Rate, JNSP, and SpherePop ternary kernels.
+The [heretic](https://github.com/8b-is/heretic) project was archived. We needed a maintained, zero-unsafe, auditable replacement that keeps the same config format, adds reproducibility, and ships a Rust CLI powered by [`ospop-core 1.7.0`](https://crates.io/crates/ospop-core) — the zero-unsafe math backbone for DWM, Any-Rate, JNSP, zero-float `p/q * 2^m`, and SpherePop ternary kernels. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full systems manual.
 
 **No training. No fine-tuning. Just weight surgery.**
 
@@ -247,16 +247,17 @@ uv run pytest tests/ -v
 
 ```
 llm-believes/
+├── docs/
+│   └── ARCHITECTURE.md              # Full systems architecture reference manual
 ├── src/
 │   └── llm_beliefs/
-│       ├── __init__.py              # Package init, exports (v0.2.1)
+│       ├── __init__.py              # Package init, exports (v0.2.2)
 │       ├── config.py                # TOML config, heretic compatibility
 │       ├── scorer/                  # 7 scorers + list_scorers()
 │       ├── modifier/                # 4 modifiers + list_modifiers()
-│       ├── config.py                # TOML config, heretic compatibility
 │       ├── reproducibility/         # Grimoire (class-based API)
 │       └── scorer.py / modifier.py  # Base traits
-├── rust/                            # Rust crate with ospop-core 1.6.0
+├── rust/                            # Rust crate with ospop-core 1.7.0
 │   ├── Cargo.toml
 │   ├── build.rs
 │   └── src/
@@ -283,7 +284,7 @@ llm-believes/
 
 ## Credits
 
-- **ospop-core 1.6.0** (8b-is/omnispherepop) — zero-unsafe math backbone (DWM, AnyRate, JNSP, SpherePop ternary, 1.7×–6.5× LUT/radix-8 speedups)
+- **ospop-core 1.7.0** (8b-is/omnispherepop) — zero-unsafe math backbone (DWM, AnyRate, JNSP, zero-float `p/q * 2^m`, SpherePop ternary, 1.7×–6.5× LUT/radix-8 speedups)
 - **Ablagent/DWMIP** — evidence-first directional ablation
 - **Karpathy's autoresearch/llm-wiki** — LoopKit Ratchet + llm-wiki graph format
 - **Ablagent/DWMIP** — 1.58-bit deployed-precision audit (arXiv:2611.00665)
@@ -299,6 +300,6 @@ MIT License — Copyright (c) 2026 peterlodri-sec
 
 ## Version
 
-`llm-believes` **v0.2.1**
+`llm-believes` **v0.2.2**
 
-Tag: `v0.2.1`
+Tag: `v0.2.2`

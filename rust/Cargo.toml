@@ -1,8 +1,8 @@
 [package]
 name = "llm-believes"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
-description = "Training-free LLM modification powered by ospop-core 1.6.0 (DWM/DWMIP, 1.58-bit ternary patches, Any-Rate, LoopKit Grimoire) + 7 scorers + 4 modifiers"
+description = "Training-free LLM modification powered by ospop-core 1.7.0 (DWM/DWMIP, 1.58-bit ternary patches, Any-Rate, zero-float p/q*2^m, LoopKit Grimoire) + 7 scorers + 4 modifiers"
 authors = ["peterlodri-sec <peter@8b-is.engine>"]
 license = "MIT"
 repository = "https://github.com/8b-is/llm-belie-fs"
@@ -31,7 +31,7 @@ cuda = ["dep:cudarc"]
 
 [dependencies]
 # Omnispherepop zero-unsafe weight-programming kernel (crates.io)
-ospop-core = "1.6.0"
+ospop-core = "1.7.0"
 
 # Core
 anyhow = "1.0"

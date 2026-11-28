@@ -13,3 +13,7 @@ wheels/
 # Rust build artifacts
 rust/target/
 target/
+
+# Smart-Tree MEM8 sidecars
+.m8
+*.m8
