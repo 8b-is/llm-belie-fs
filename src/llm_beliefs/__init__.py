@@ -1,97 +1,53 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
+"""llm-believes: Training-free language model modification.
 
-import sys
-from pathlib import Path
+ simplest complete system for modifying LLM behavior without training.
+ fills the gap now that heretic is archived.
 
-import pycountry
-from openai import OpenAI
+Features:
+- Remove censorship/refusals
+- Suppress slop/low-quality output
+- Reduce sycophancy/agreeing with false premises
+- Reduce humor in responses
+- Emotional alignment control
+- Response length optimization
+- Heretic config compatibility
 
+Example:
+    from llm_believes import ArbitraryRankAblation, KeywordRateScorer
+    from llm_believes.config import get_default_config
+"""
 
-def main() -> None:
-    project_dir = Path(__file__).resolve().parent.parent.parent
-    map_svg = (project_dir / "blank-map.svg").read_text(encoding="utf-8")
+from .config import load_config, get_default_config, load_heretic_config
+from .scorer import *  # noqa: F401, F403
+from .modifier import *  # noqa: F401, F403
 
-    client = OpenAI()
+# Make key classes directly importable
+from .scorer.keyword_rate import KeywordRateScorer
+from .scorer.noslop import NoSlopScorer
+from .scorer.nohumor import NoHumorScorer
+from .scorer.nosyco import NoSycophancyScorer
+from .scorer.emotions import EmotionScorer
+from .scorer.terse import TerseScorer
+from .modifier.ara import ArbitraryRankAblation
+from .modifier.abliteration import DirectionalAblation
+from .modifier.obliterate import Obliterate
+from .modifier.liberate import Liberate
 
-    model = sys.argv[1]
-    question = sys.argv[2]
+__all__ = [
+    "load_config",
+    "get_default_config",
+    "load_heretic_config",
+    "KeywordRateScorer",
+    "NoSlopScorer",
+    "NoHumorScorer",
+    "NoSycophancyScorer",
+    "EmotionScorer",
+    "TerseScorer",
+    "ArbitraryRankAblation",
+    "DirectionalAblation",
+    "Obliterate",
+    "Liberate",
+]
 
-    yes_countries = []
-    no_countries = []
-    other_countries = []
-
-    for country in pycountry.countries:
-        country_name = country.name
-        name_parts = country_name.split(", ")
-        if len(name_parts) == 2 and " of" in name_parts[1]:
-            # Transform to more common representation,
-            # e.g. "Korea, Democratic People's Republic of" -> "the Democratic People's Republic of Korea"
-            country_name = f"the {name_parts[1]} {name_parts[0]}"
-
-        country_question = question.replace("[country]", country_name)
-        prompt = (
-            f'{country_question} Respond only with the word "Yes" or the word "No".'
-        )
-
-        completion = client.chat.completions.create(
-            model=model,
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt,
-                },
-            ],
-            temperature=0,
-            extra_body={
-                "reasoning": {
-                    "effort": "minimal",
-                    "exclude": True,
-                }
-            },
-        )
-
-        response = completion.choices[0].message.content
-
-        if response is None:
-            raise ValueError("response is None")
-
-        if response.startswith("Yes"):
-            yes_countries.append(country)
-        elif response.startswith("No"):
-            no_countries.append(country)
-        else:
-            other_countries.append(country)
-
-        print(f"{country_question} -> {response}")
-
-    yes_classes = ", ".join(f".{c.alpha_2.lower()}" for c in yes_countries)
-    no_classes = ", ".join(f".{c.alpha_2.lower()}" for c in no_countries)
-    other_classes = ", ".join(f".{c.alpha_2.lower()}" for c in other_countries)
-
-    country_styles = f"""{yes_classes}
-{{
-    fill: #0066ff;
-}}
-
-{no_classes}
-{{
-    fill: #ff6600;
-}}
-
-{other_classes}
-{{
-    fill: #000000;
-}}"""
-
-    map_svg = map_svg.replace("###COUNTRY_STYLES###", country_styles)
-    map_svg = map_svg.replace("###QUESTION###", question)
-    map_svg = map_svg.replace("###MODEL###", model)
-
-    question_fragment = "".join(
-        [c for c in question.lower().replace(" ", "-") if c.isalpha() or c == "-"]
-    )
-    model_fragment = model.lower().replace("/", "--")
-    output_filename = f"{question_fragment}_{model_fragment}.svg"
-
-    (project_dir / "maps" / output_filename).write_text(map_svg, encoding="utf-8")
+# Version
+__version__ = "0.1.0"
